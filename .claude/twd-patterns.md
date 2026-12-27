@@ -14,7 +14,7 @@
 
 ### Runner Commands
 
-twd-cli drives its own headless browser — only the dev server has to be up (`npm run dev`).
+twd-cli drives its own headless browser and starts the dev server from `webServer` in `twd.config.json` (`npm run dev:ci -- --strictPort`) when `http://localhost:5173` is not already serving.
 
 ```bash
 # Run all tests
