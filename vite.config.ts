@@ -1,8 +1,7 @@
 import path from "path"
 import tailwindcss from "@tailwindcss/vite"
-import { defineConfig, type PluginOption } from 'vite'
+import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { twdRemote } from 'twd-relay/vite'
 import { twd } from 'twd-js/vite-plugin'
 import istanbul from 'vite-plugin-istanbul'
 
@@ -21,7 +20,6 @@ export default defineConfig(({ command }) => ({
       position: 'left',
       serviceWorker: false,
     }),
-    twdRemote() as PluginOption,
     istanbul({
       include: 'src/**/*',
       exclude: ['node_modules', '**/*.twd.test.ts'],
