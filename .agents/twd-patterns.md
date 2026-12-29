@@ -53,15 +53,23 @@ Pages are lazy (`React.lazy`), and React Router keeps the previous page on scree
 
 ## Standard beforeEach / afterEach
 
-No page on `main` calls an API, so there are no mocks and `serviceWorker` is `false` in `vite.config.ts`. Component state is reset by `twd.visit()`. Sonner keeps toasts in a store outside React:
+Only the team members page (`/team`) calls an API. Component state is reset by `twd.visit()`. Sonner keeps toasts in a store outside React:
 
 ```typescript
 import { toast } from "sonner";
 
-beforeEach(() => {
+beforeEach(async () => {
+  twd.clearRequestMockRules();
   toast.dismiss();
+  await twd.mockRequest("getMembers", { /* GET /api/members */ });
 });
 ```
+
+After an invite, a role change or a removal the page uses the response and does not load the list again.
+
+## API and Contract
+
+API types and calls are in `src/api/members.ts`, JSON mocks in `src/twd-tests/mocks/`. `twd.config.json` validates every mock under `/api` against `contracts/team-3.0.json` in strict `error` mode: a mock that does not match the spec fails the run. `dev-api.ts` is an in-memory API for `npm run dev`. It is off in CI, so a request without a mock fails there.
 
 ## CSS / Component Library
 
