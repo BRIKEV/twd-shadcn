@@ -1,5 +1,6 @@
 import { createBrowserRouter } from "react-router";
 import { lazy } from "react";
+import { SiteLayout } from "./components/site-layout";
 import Homepage from "./pages/Home";
 
 // Lazy load all component pages
@@ -34,105 +35,110 @@ const getBasename = () => {
 
 const router = createBrowserRouter([
   {
-    path: "/",
-    Component: Homepage,
+    Component: SiteLayout,
+    children: [
+      {
+        path: "/",
+        Component: Homepage,
+      },
+      {
+        path: "/accordion",
+        Component: AccordionPage,
+      },
+      {
+        path: "/alert-dialog",
+        Component: AlertDialogPage,
+      },
+      {
+        path: "/breadcrumb",
+        Component: BreadcrumbPage,
+      },
+      {
+        path: "/button",
+        Component: ButtonPage,
+      },
+      {
+        path: "/calendar",
+        Component: CalendarPage,
+      },
+      {
+        path: "/checkbox",
+        Component: CheckboxPage,
+      },
+      {
+        path: "/collapsible",
+        Component: CollapsiblePage,
+      },
+      {
+        path: "/command",
+        Component: CommandPage,
+      },
+      {
+        path: "/context-menu",
+        Component: ContextMenuPage,
+      },
+      {
+        path: "/data-table",
+        Component: DataTablePage,
+      },
+      {
+        path: "/dialog",
+        Component: DialogPage,
+      },
+      {
+        path: "/drawer",
+        Component: DrawerPage,
+      },
+      {
+        path: "/dropdown-menu",
+        Component: DropdownMenuPage,
+      },
+      {
+        path: "/pagination",
+        Component: PaginationPage,
+      },
+      {
+        path: "/popover",
+        Component: PopoverPage,
+      },
+      {
+        path: "/radio-group",
+        Component: RadioGroupPage,
+      },
+      {
+        path: "/select",
+        Component: SelectPage,
+      },
+      {
+        path: "/slider",
+        Component: SliderPage,
+      },
+      {
+        path: "/sonner",
+        Component: SonnerPage,
+      },
+      {
+        path: "/switch",
+        Component: SwitchPage,
+      },
+      {
+        path: "/table",
+        Component: TablePage,
+      },
+      {
+        path: "/tabs",
+        Component: TabsPage,
+      },
+      {
+        path: "/tooltip",
+        Component: TooltipPage,
+      },
+      {
+        path: "*",
+        element: <p className="py-24 text-center text-muted-foreground">404 Not Found</p>,
+      },
+    ],
   },
-  {
-    path: "/accordion",
-    Component: AccordionPage,
-  },
-  {
-    path: "/alert-dialog",
-    Component: AlertDialogPage,
-  },
-  {
-    path: "/breadcrumb",
-    Component: BreadcrumbPage,
-  },
-  {
-    path: "/button",
-    Component: ButtonPage,
-  },
-  {
-    path: "/calendar",
-    Component: CalendarPage,
-  },
-  {
-    path: "/checkbox",
-    Component: CheckboxPage,
-  },
-  {
-    path: "/collapsible",
-    Component: CollapsiblePage,
-  },
-  {
-    path: "/command",
-    Component: CommandPage,
-  },
-  {
-    path: "/context-menu",
-    Component: ContextMenuPage,
-  },
-  {
-    path: "/data-table",
-    Component: DataTablePage,
-  },
-  {
-    path: "/dialog",
-    Component: DialogPage,
-  },
-  {
-    path: "/drawer",
-    Component: DrawerPage,
-  },
-  {
-    path: "/dropdown-menu",
-    Component: DropdownMenuPage,
-  },
-  {
-    path: "/pagination",
-    Component: PaginationPage,
-  },
-  {
-    path: "/popover",
-    Component: PopoverPage,
-  },
-  {
-    path: "/radio-group",
-    Component: RadioGroupPage,
-  },
-  {
-    path: "/select",
-    Component: SelectPage,
-  },
-  {
-    path: "/slider",
-    Component: SliderPage,
-  },
-  {
-    path: "/sonner",
-    Component: SonnerPage,
-  },
-  {
-    path: "/switch",
-    Component: SwitchPage,
-  },
-  {
-    path: "/table",
-    Component: TablePage,
-  },
-  {
-    path: "/tabs",
-    Component: TabsPage,
-  },
-  {
-    path: "/tooltip",
-    Component: TooltipPage,
-  },
-  {
-    path: "*",
-    element: <div>404 Not Found</div>,
-  }
 ], { basename: getBasename() });
 
 export default router;

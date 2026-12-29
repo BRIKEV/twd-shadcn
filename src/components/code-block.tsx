@@ -21,9 +21,10 @@ export function CodeBlock({ code, language = "typescript", showLineNumbers = tru
 
   return (
     <div className="relative group">
-      <div className="absolute right-2 top-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="absolute right-2 top-2 z-10 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
         <Button
           size="icon"
+          aria-label="Copy code"
           variant="outline"
           className="h-8 w-8"
           onClick={copyToClipboard}
@@ -44,7 +45,7 @@ export function CodeBlock({ code, language = "typescript", showLineNumbers = tru
             margin: 0,
             padding: '1rem',
             fontSize: '0.875rem',
-            background: 'hsl(var(--muted) / 0.3)',
+            background: 'var(--card)',
           }}
         >
           {code}

@@ -1,87 +1,84 @@
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
+import { Button } from "@/components/ui/button";
 
-const Homepage = () => {
-  const components = [
-    { name: "Accordion", path: "/accordion" },
-    { name: "Alert Dialog", path: "/alert-dialog" },
-    { name: "Breadcrumb", path: "/breadcrumb" },
-    { name: "Button", path: "/button" },
-    { name: "Calendar", path: "/calendar" },
-    { name: "Checkbox", path: "/checkbox" },
-    { name: "Collapsible", path: "/collapsible" },
-    { name: "Command", path: "/command" },
-    { name: "Context Menu", path: "/context-menu" },
-    { name: "Data Table", path: "/data-table" },
-    { name: "Dialog", path: "/dialog" },
-    { name: "Drawer", path: "/drawer" },
-    { name: "Dropdown Menu", path: "/dropdown-menu" },
-    { name: "Pagination", path: "/pagination" },
-    { name: "Popover", path: "/popover" },
-    { name: "Radio Group", path: "/radio-group" },
-    { name: "Range Calendar", path: "/range-calendar", wip: true },
-    { name: "Select", path: "/select" },
-    { name: "Slider", path: "/slider" },
-    { name: "Sonner", path: "/sonner", wip: true },
-    { name: "Switch", path: "/switch" },
-    { name: "Table", path: "/table" },
-    { name: "Tabs", path: "/tabs" },
-    { name: "Tooltip", path: "/tooltip" },
-  ];
+const components = [
+  { name: "Accordion", path: "/accordion" },
+  { name: "Alert Dialog", path: "/alert-dialog" },
+  { name: "Breadcrumb", path: "/breadcrumb" },
+  { name: "Button", path: "/button" },
+  { name: "Calendar", path: "/calendar" },
+  { name: "Checkbox", path: "/checkbox" },
+  { name: "Collapsible", path: "/collapsible" },
+  { name: "Command", path: "/command" },
+  { name: "Context Menu", path: "/context-menu" },
+  { name: "Data Table", path: "/data-table" },
+  { name: "Dialog", path: "/dialog" },
+  { name: "Drawer", path: "/drawer" },
+  { name: "Dropdown Menu", path: "/dropdown-menu" },
+  { name: "Pagination", path: "/pagination" },
+  { name: "Popover", path: "/popover" },
+  { name: "Radio Group", path: "/radio-group" },
+  { name: "Select", path: "/select" },
+  { name: "Slider", path: "/slider" },
+  { name: "Sonner", path: "/sonner" },
+  { name: "Switch", path: "/switch" },
+  { name: "Table", path: "/table" },
+  { name: "Tabs", path: "/tabs" },
+  { name: "Tooltip", path: "/tooltip" },
+];
 
-  return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <div className="mb-12 text-center">
-        <h1 className="text-5xl font-bold mb-4">TWD + shadcn/ui</h1>
-        <p className="text-xl text-muted-foreground mb-6">
-          Testing shadcn/ui Components Made Easy
-        </p>
-        <div className="max-w-2xl mx-auto text-left bg-muted/50 p-6 rounded-lg">
-          <h2 className="text-2xl font-semibold mb-3">About This Repository</h2>
-          <p className="text-muted-foreground mb-4">
-            This repository demonstrates how to test shadcn/ui components using TWD (Testing While Developing). 
-            Each component page showcases the component implementation alongside its corresponding test code, 
-            making it easy to understand how to write tests for your shadcn/ui components.
-          </p>
-          <p className="text-muted-foreground mb-4">
-            If you're using shadcn/ui in your project, this guide will help you see how TWD simplifies 
-            testing your frontend components with clean, maintainable test patterns.
-          </p>
-          <p className="text-muted-foreground">
-            For more information about TWD, visit the{" "}
-            <a 
-              href="https://brikev.github.io/twd/" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="text-primary hover:underline"
-            >
-              official documentation
-            </a>
-            .
-          </p>
-        </div>
+const Homepage = () => (
+  <div className="container mx-auto max-w-5xl px-4 pb-16">
+    <section className="flex flex-col items-center gap-4 py-14 text-center md:py-20">
+      <h1 className="max-w-2xl text-4xl font-semibold tracking-tighter text-balance md:text-5xl">
+        Tests for your shadcn/ui components
+      </h1>
+      <p className="max-w-2xl text-balance text-muted-foreground md:text-lg">
+        Every page shows a component, its code, and the TWD (Test While Developing) test that runs
+        against it in the browser. Open one, run its test and copy the pattern.
+      </p>
+      <div className="flex flex-wrap justify-center gap-2 pt-2">
+        <Button asChild size="sm">
+          <a href="#components">Browse components</a>
+        </Button>
+        <Button asChild size="sm" variant="ghost">
+          <a href="https://twd.dev/writing-tests" target="_blank" rel="noopener noreferrer">
+            How to write a test
+          </a>
+        </Button>
       </div>
+    </section>
 
-      <div className="mb-8">
-        <h2 className="text-3xl font-bold mb-6">Component Examples</h2>
-        <p className="text-muted-foreground mb-6">
-          Explore each component to see implementation examples and testing patterns:
-        </p>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {components.map((component) => (
+    <section id="components" aria-labelledby="components-title" className="scroll-mt-20">
+      <div className="mb-4 flex items-baseline justify-between">
+        <h2 id="components-title" className="text-lg font-medium tracking-tight">
+          Components
+        </h2>
+        <p className="text-sm text-muted-foreground">{components.length} tested</p>
+      </div>
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {components.map((component) => (
+          <li key={component.path}>
             <Link
-              key={component.path}
               to={component.path}
-              prefetch="intent"
-              className="block p-4 rounded-lg border border-border hover:border-primary hover:bg-accent transition-colors"
+              className="group flex items-center justify-between rounded-lg border bg-card px-4 py-3 text-sm font-medium transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
-              <span className="font-medium">{component.name}</span>
-              {component.wip && <span className="text-xs text-muted-foreground ml-2">(WIP)</span>}
+              {component.name}
+              <ArrowRight
+                aria-hidden="true"
+                className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+              />
             </Link>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-};
+          </li>
+        ))}
+        <li className="flex items-center justify-between rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
+          Range Calendar
+          <span className="text-xs">Coming soon</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+);
 
 export default Homepage;
