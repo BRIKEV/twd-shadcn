@@ -26,6 +26,7 @@ const SonnerPage = lazy(() => import("./pages/SonnerPage"));
 const SwitchPage = lazy(() => import("./pages/SwitchPage"));
 const TablePage = lazy(() => import("./pages/TablePage"));
 const TabsPage = lazy(() => import("./pages/TabsPage"));
+const TeamPage = lazy(() => import("./pages/TeamPage"));
 const TooltipPage = lazy(() => import("./pages/TooltipPage"));
 
 const getBasename = () => {
@@ -128,6 +129,10 @@ const router = createBrowserRouter([
       {
         path: "/tabs",
         Component: TabsPage,
+      },
+      {
+        path: "/team",
+        Component: TeamPage,
       },
       {
         path: "/tooltip",

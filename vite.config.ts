@@ -4,6 +4,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { twd } from 'twd-js/vite-plugin'
 import istanbul from 'vite-plugin-istanbul'
+import { devApi } from './dev-api.ts'
 
 // https://vite.dev/config/
 export default defineConfig(({ command, isPreview }) => ({
@@ -20,8 +21,8 @@ export default defineConfig(({ command, isPreview }) => ({
       position: 'left',
       search: true,
       pace: true,
-      serviceWorker: false, // no page calls an API
     }),
+    devApi(),
     istanbul({
       include: 'src/**/*',
       exclude: ['node_modules', '**/*.twd.test.ts'],

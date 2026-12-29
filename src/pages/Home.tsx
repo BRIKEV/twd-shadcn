@@ -50,6 +50,23 @@ const Homepage = () => (
       </div>
     </section>
 
+    <Link
+      to="/team"
+      className="group mb-10 flex items-center justify-between gap-4 rounded-lg border bg-card p-5 transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    >
+      <span className="grid gap-1">
+        <span className="font-medium">Example: team members</span>
+        <span className="text-sm text-muted-foreground">
+          A table, menus, a form and dialogs working together, with a mocked API and an OpenAPI
+          contract.
+        </span>
+      </span>
+      <ArrowRight
+        aria-hidden="true"
+        className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+      />
+    </Link>
+
     <section id="components" aria-labelledby="components-title" className="scroll-mt-20">
       <div className="mb-4 flex items-baseline justify-between">
         <h2 id="components-title" className="text-lg font-medium tracking-tight">

@@ -2,9 +2,9 @@
 
 A showcase of [shadcn/ui](https://ui.shadcn.com/) components for React, each one tested with [TWD (Test While Developing)](https://twd.dev/). Use it to see what TWD gives you, one step at a time, or to copy the test of the component you need.
 
-![TWD sidebar in a React and shadcn/ui showcase: the Data Table sort test clicks the Email header and reorders the rows, and then the tests of every component run](docs/twd-sidebar.gif)
+![TWD sidebar in a React and shadcn/ui app: a test fills in the invite dialog and a new member appears in the team table, and then all the tests run](docs/twd-sidebar.gif)
 
-Those are real tests, clicking through the real components in the browser.
+Those are real tests, clicking through the real components in the browser. The team members page calls an API, and TWD mocks every request.
 
 The site is live at [brikev.github.io/twd-shadcn](https://brikev.github.io/twd-shadcn/). Every page has the component, its code and its test. The sidebar only runs in the dev server.
 
@@ -26,7 +26,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>. The TWD sidebar is on the left.
+Open <http://localhost:5173>. The TWD sidebar is on the left. To use the team members page by hand there is a small in-memory API in [`dev-api.ts`](dev-api.ts), which starts with the dev server.
 
 ## 1. Watch tests in the browser
 
@@ -47,7 +47,6 @@ twd({
   position: 'left',
   search: true,
   pace: true,
-  serviceWorker: false, // no page calls an API
 }),
 ```
 
@@ -136,13 +135,9 @@ npm run lint:twd
 
 ## 5. Contract testing
 
-The component pages call no API, so there is nothing to mock on `main`. The team members page in [#2](https://github.com/BRIKEV/twd-shadcn/pull/2) does, and `twd-cli` checks each of its mocks against an OpenAPI spec. Try it on that branch:
+A mock can be wrong and the test still passes. To avoid that, `twd-cli` checks every mock of the team members page against [`contracts/team-3.0.json`](contracts/team-3.0.json), the OpenAPI spec of its API.
 
-```sh
-git switch feat/team-members
-```
-
-In `src/twd-tests/mocks/members.json`, add a field to the first member that the API does not have:
+Try it. In [`src/twd-tests/mocks/members.json`](src/twd-tests/mocks/members.json), add a field to the first member that the API does not have:
 
 ```diff
 - { "id": "1", "name": "Ada Lovelace", "email": "ada@example.com", "role": "owner", "status": "active" },
@@ -156,7 +151,7 @@ MOCK ✗ GET /members (200) — mock "getMembers" — in "Team members > invites
   → response[0].rocket: unexpected property "rocket"
 ```
 
-The setup is in `twd.config.json`:
+The setup is in [`twd.config.json`](twd.config.json):
 
 ```json
 "contracts": [
@@ -168,6 +163,8 @@ The setup is in `twd.config.json`:
   }
 ]
 ```
+
+You will also see a warning (⚠) for the 204 response, which the spec describes without content. It does not fail the run.
 
 More: [contract testing](https://twd.dev/contract-testing).
 
@@ -202,24 +199,26 @@ More: [recording](https://twd.dev/recording).
 
 | Workflow | When it runs | What it does |
 |---|---|---|
-| [`ci.yml`](.github/workflows/ci.yml) | Pushes and pull requests to `main` | Lints and runs the tests, comments the report on the pull request and prints the coverage |
+| [`ci.yml`](.github/workflows/ci.yml) | Pushes and pull requests to `main` | Lints and runs the tests, comments the contract report on the pull request and prints the coverage |
 | [`twd-record.yml`](.github/workflows/twd-record.yml) | A pull request gets the `record` label | Records the tests the branch added and comments a link to the videos |
 | [`deploy-gh.yml`](.github/workflows/deploy-gh.yml) | Pushes to `main` | Builds the showcase and publishes it to GitHub Pages |
 
 ## Components
 
-Accordion, Alert Dialog, Breadcrumb, Button, Calendar, Checkbox, Collapsible, Command, Context Menu, Data Table (TanStack Table), Dialog, Drawer, Dropdown Menu, Pagination, Popover, Radio Group, Select, Slider, Sonner, Switch, Table, Tabs and Tooltip. Range Calendar is not ready yet.
+Accordion, Alert Dialog, Breadcrumb, Button, Calendar, Checkbox, Collapsible, Command, Context Menu, Data Table (TanStack Table), Dialog, Drawer, Dropdown Menu, Pagination, Popover, Radio Group, Select, Slider, Sonner, Switch, Table, Tabs and Tooltip. The team members page combines several of them. Range Calendar is not ready yet.
 
 ## Project structure
 
 ```
+contracts/               # OpenAPI spec the mocks are checked against
 src/
+├── api/                 # API client of the team members page
 ├── components/ui/       # shadcn/ui components
-├── components/          # Data table demo, code viewer and site layout
-├── pages/               # One page per component
+├── components/          # Team members, data table demo, code viewer and site layout
+├── pages/               # One page per component, and the team members page
 ├── routes.tsx           # React Router routes, one lazy page each
-└── twd-tests/           # One TWD test file per component
-twd.config.json          # twd-cli: dev server, warm-up, coverage and recording
+└── twd-tests/           # TWD tests and their mocks
+twd.config.json          # twd-cli: dev server, warm-up, contracts, coverage and recording
 ```
 
 ## Other commands
