@@ -18,11 +18,13 @@ describe('Tooltip Component', () => {
     twd.should(tooltip, 'be.visible');
     twd.should(tooltip, 'have.text', 'This is a helpful tooltip');
     
-    // Unhover
+    // Move the pointer away, to the page title
     await userEvent.unhover(tooltipTrigger);
-    
+    await userEvent.hover(await screenDom.findByRole('heading', { level: 1, name: 'Tooltip' }));
+
     // Verify tooltip is hidden
-    const hiddenTooltip = screenDomGlobal.queryByText('This is a helpful tooltip', { selector: '[data-slot="tooltip"]' });
-    expect(hiddenTooltip).eql(null);
+    await twd.waitFor(() => {
+      expect(screenDomGlobal.queryByRole('tooltip')).to.equal(null);
+    });
   });
 });

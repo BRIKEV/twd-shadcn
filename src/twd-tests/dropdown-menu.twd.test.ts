@@ -23,9 +23,9 @@ describe('Dropdown Menu Component', () => {
     
     // Click a menu item
     await userEvent.click(profileOption);
-    await twd.wait(500); // wait for the menu to close
     // Verify menu is closed after selection
-    const closedMenu = await screenDomGlobal.queryByRole('menuitem', { name: 'Profile' });
-    expect(closedMenu).to.eql(null);
+    await twd.waitFor(() => {
+      expect(screenDomGlobal.queryByRole('menuitem', { name: 'Profile' })).to.equal(null);
+    });
   });
 });

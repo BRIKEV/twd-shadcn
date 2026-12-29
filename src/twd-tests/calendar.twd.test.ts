@@ -1,43 +1,28 @@
-import { twd, screenDom, userEvent, expect } from 'twd-js';
+import { twd, screenDom, userEvent } from 'twd-js';
 import { describe, it } from 'twd-js/runner';
+import { format } from 'date-fns';
 
-// Helper function to format dates consistently across platforms
-// Uses 'en-US' locale to ensure consistent format (M/D/YYYY) regardless of system locale
-const formatDateForCalendar = (date: Date): string => {
-  return date.toLocaleDateString();
-};
+// Each day is a button named after its full date, for example
+// "Tuesday, December 15th, 2026", with "Today" or "selected" around it.
+// findByRole waits for the day, so it also waits for the lazy-loaded page.
+const findDay = (date: Date) =>
+  screenDom.findByRole('button', { name: new RegExp(format(date, 'PPPP')) });
 
 describe('Calendar Component', () => {
-  it('selects dates by data-day and verifies selected state', async () => {
+  it('selects a day and verifies selected state', async () => {
     await twd.visit('/calendar');
 
-    // Compute today's date string using consistent locale formatting
+    // Today is selected initially
     const now = new Date();
-    const todayStr = formatDateForCalendar(now);
-    // Find the button for today's date by role, then filter by data-day
-    const todayBtn = (await screenDom
-      .findAllByRole('button'))
-      .find((el) => el.getAttribute('data-day') === todayStr);
-    expect(todayBtn).to.not.equal(undefined, 'Today button should exist');
+    twd.should(await findDay(now), 'have.attr', 'data-selected-single', 'true');
 
-    // The current date should be selected initially
-    twd.should(todayBtn as HTMLElement, 'have.attr', 'data-selected-single', 'true');
+    // Pick a different day in the same month
+    const target = new Date(now.getFullYear(), now.getMonth(), now.getDate() === 15 ? 16 : 15);
+    await userEvent.click(await findDay(target));
 
-    // Pick a different day in the same month to change selection
-    const targetDay = now.getDate() === 15 ? 16 : 15;
-    const target = new Date(now.getFullYear(), now.getMonth(), targetDay);
-    const targetStr = formatDateForCalendar(target);
-    let targetBtn = (await screenDom
-      .findAllByRole('button'))
-      .find((el) => el.getAttribute('data-day') === targetStr);
-    expect(targetBtn).to.not.equal(undefined, 'Target button should exist');
-
-    await userEvent.click(targetBtn!);
-    // Verify the new selection and that the previous date is no longer selected
-    targetBtn = (await screenDom
-      .findAllByRole('button'))
-      .find((el) => el.getAttribute('data-day') === targetStr);
-    twd.should(targetBtn as HTMLElement, 'have.attr', 'data-selected-single', 'true');
+    // The selection moves to the new day
+    twd.should(await findDay(target), 'have.attr', 'data-selected-single', 'true');
+    twd.should(await findDay(now), 'not.have.attr', 'data-selected-single', 'true');
   });
 
   it('changes month/year via selects and navigates months with buttons', async () => {
@@ -59,35 +44,19 @@ describe('Calendar Component', () => {
 
     // Verify a day in the chosen month/year exists and can be selected
     const targetDate = new Date(targetYear, 11, 15); // Dec 15 of target year
-    const targetStr = formatDateForCalendar(targetDate);
-    let decBtn = (await screenDom
-      .findAllByRole('button'))
-      .find((el) => el.getAttribute('data-day') === targetStr);
-    expect(decBtn).to.not.equal(undefined, 'December target day should exist');
-
-    await userEvent.click(decBtn!);
-    decBtn = (await screenDom
-      .findAllByRole('button'))
-      .find((el) => el.getAttribute('data-day') === targetStr);
-    twd.should(decBtn as HTMLElement, 'have.attr', 'data-selected-single', 'true');
+    await userEvent.click(await findDay(targetDate));
+    twd.should(await findDay(targetDate), 'have.attr', 'data-selected-single', 'true');
 
     // Navigate to next month and check a date from that month renders
     const nextBtn = await screenDom.findByRole('button', { name: /next month/i });
     await userEvent.click(nextBtn);
 
-    const janStr = formatDateForCalendar(new Date(targetYear + 1, 0, 15));
-    const janBtn = (await screenDom
-      .findAllByRole('button'))
-      .find((el) => el.getAttribute('data-day') === janStr);
-    expect(janBtn).to.not.equal(undefined, 'January target day should appear after next month');
+    twd.should(await findDay(new Date(targetYear + 1, 0, 15)), 'be.visible');
 
-    // Navigate back to previous month and ensure January date is still reachable
+    // Navigate back to previous month and check December is shown again
     const prevBtn = await screenDom.findByRole('button', { name: /previous month/i });
     await userEvent.click(prevBtn);
 
-    const decBtnBack = (await screenDom
-      .findAllByRole('button'))
-      .find((el) => el.getAttribute('data-day') === targetStr);
-    expect(decBtnBack).to.not.equal(undefined, 'December target day should reappear after previous month');
+    twd.should(await findDay(targetDate), 'be.visible');
   });
 });

@@ -45,6 +45,7 @@ export const columns: ColumnDef<Payment>[] = [
   },
   {
     accessorKey: "email",
+    sortingFn: "text", // ignores case, like the lowercase cells
     header: ({ column }) => {
       return (
         <Button

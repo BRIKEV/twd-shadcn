@@ -27,9 +27,9 @@ describe('Alert Dialog Component', () => {
     
     // Click Cancel to close dialog
     await userEvent.click(cancelButton);
-    await twd.wait(500); // wait for the dialog to close
     // Verify dialog is closed
-    const closedDialog = await screenDomGlobal.queryByRole('heading', { name: 'Are you absolutely sure?' });
-    expect(closedDialog).to.eql(null);
+    await twd.waitFor(() => {
+      expect(screenDomGlobal.queryByRole('heading', { name: 'Are you absolutely sure?' })).to.equal(null);
+    });
   });
 });

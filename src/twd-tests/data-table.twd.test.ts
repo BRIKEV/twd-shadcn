@@ -1,315 +1,201 @@
-import { twd, screenDom, screenDomGlobal, userEvent, expect } from 'twd-js';
+import { twd, screenDom, screenDomGlobal, userEvent, within, expect } from 'twd-js';
 import { describe, it } from 'twd-js/runner';
+
+// This page also shows the source of these tests, so text such as an email can
+// appear twice. Look inside the table instead of in the whole page.
+const findTable = async () => within(await screenDom.findByRole('table'));
+
+const EMAILS = [
+  'ken99@example.com',
+  'Abe45@example.com',
+  'Monserrat44@example.com',
+  'Silas22@example.com',
+  'carmella@example.com',
+];
+
+const toggleColumn = async (name: string) => {
+  await userEvent.click(await screenDom.findByRole('button', { name: 'Columns' }));
+  // The menu is rendered in a portal, outside the app container
+  await userEvent.click(await screenDomGlobal.findByRole('menuitemcheckbox', { name }));
+  // Radix keeps the page inert until the menu is gone
+  await twd.waitFor(() => {
+    expect(screenDomGlobal.queryByRole('menu')).to.equal(null);
+  });
+};
 
 describe('Data Table Component', () => {
   it('renders table with headers, rows, and controls', async () => {
     await twd.visit('/data-table');
+    const table = await findTable();
 
-    // Verify table structure
-    const table = await screenDom.findByRole('table');
-    twd.should(table, 'be.visible');
+    // Column headers
+    await table.findByRole('columnheader', { name: 'Select all' });
+    await table.findByRole('columnheader', { name: 'Status' });
+    await table.findByRole('columnheader', { name: 'Email' });
+    await table.findByRole('columnheader', { name: 'Amount' });
 
-    // Verify column headers
-    await screenDom.findByRole('columnheader', { name: 'Select all' });
-    await screenDom.findByRole('columnheader', { name: 'Status' });
-    await screenDom.findByRole('columnheader', { name: 'Email' });
-    await screenDom.findByRole('columnheader', { name: 'Amount' });
-
-    // Verify filter input
-    const filterInput = await screenDom.findByRole('textbox', { name: /filter emails/i });
-    twd.should(filterInput, 'be.visible');
+    // Controls
+    const filterInput = await screenDom.findByRole('textbox', { name: 'Filter emails' });
     twd.should(filterInput, 'have.attr', 'placeholder', 'Filter emails...');
+    twd.should(await screenDom.findByRole('button', { name: 'Columns' }), 'be.visible');
 
-    // Verify column selector button
-    const columnsButton = await screenDom.findByRole('button', { name: 'Columns' });
-    twd.should(columnsButton, 'be.visible');
+    // Rows
+    for (const email of EMAILS) {
+      twd.should(await table.findByText(email), 'be.visible');
+    }
+    expect(await table.findAllByText('success')).to.have.length(3);
+    expect(await table.findAllByText('processing')).to.have.length(1);
+    expect(await table.findAllByText('failed')).to.have.length(1);
 
-    // Verify table rows with data
-    await screenDom.findByText('ken99@example.com');
-    await screenDom.findByText('Abe45@example.com');
-    await screenDom.findByText('Monserrat44@example.com');
-    await screenDom.findByText('Silas22@example.com');
-    await screenDom.findByText('carmella@example.com');
-
-    // Verify status values
-    const statusValues = await screenDom.findAllByText('success');
-    expect(statusValues.length).to.equal(3);
-    const processingValues = await screenDom.findAllByText('processing');
-    expect(processingValues.length).to.equal(1);
-    const failedValues = await screenDom.findAllByText('failed');
-    expect(failedValues.length).to.equal(1);
-
-    // Verify pagination info
-    const paginationInfo = await screenDom.findByText(/0 of 5 row\(s\) selected/i);
-    twd.should(paginationInfo, 'be.visible');
+    twd.should(await screenDom.findByText('0 of 5 row(s) selected.'), 'be.visible');
   });
 
   it('filters table rows by email input', async () => {
     await twd.visit('/data-table');
+    const table = await findTable();
 
-    const filterInput = await screenDom.findByRole('textbox', { name: /filter emails/i });
-    
-    // Type a filter value
+    const filterInput = await screenDom.findByRole('textbox', { name: 'Filter emails' });
     await userEvent.type(filterInput, 'ken99');
-    
-    // Verify filtered results
-    await screenDom.findByText('ken99@example.com');
-    
-    // Verify other rows are filtered out
-    const abeEmail = await screenDom.queryByText('Abe45@example.com');
-    expect(abeEmail).to.eql(null, 'Abe45 email should be filtered out');
 
-    // Clear filter
+    await twd.waitFor(() => {
+      expect(table.queryByText('Abe45@example.com')).to.equal(null);
+    });
+    await table.findByText('ken99@example.com');
+
+    // A filter without matches shows the empty state
+    await userEvent.type(filterInput, 'x');
+    await table.findByText('No results.');
+
     await userEvent.clear(filterInput);
-    
-    // Verify all rows are visible again
-    await screenDom.findByText('ken99@example.com');
-    await screenDom.findByText('Abe45@example.com');
+    await table.findByText('ken99@example.com');
+    await table.findByText('Abe45@example.com');
   });
 
   it('toggles column visibility via column selector dropdown', async () => {
     await twd.visit('/data-table');
+    const table = await findTable();
 
-    // Open column selector dropdown
-    const columnsButton = await screenDom.findByRole('button', { name: 'Columns' });
-    await userEvent.click(columnsButton);
+    await toggleColumn('status');
+    expect(table.queryByRole('columnheader', { name: 'Status' })).to.equal(null);
 
-    // Verify dropdown menu is open with column checkboxes
-    const statusCheckbox = await screenDomGlobal.findByRole('menuitemcheckbox', { name: 'status' });
-    const emailCheckbox = await screenDomGlobal.findByRole('menuitemcheckbox', { name: 'email' });
-    const amountCheckbox = await screenDomGlobal.findByRole('menuitemcheckbox', { name: 'amount' });
+    // The menu remembers which columns are hidden
+    await userEvent.click(await screenDom.findByRole('button', { name: 'Columns' }));
+    const status = await screenDomGlobal.findByRole('menuitemcheckbox', { name: 'status' });
+    const email = await screenDomGlobal.findByRole('menuitemcheckbox', { name: 'email' });
+    twd.should(status, 'have.attr', 'aria-checked', 'false');
+    twd.should(email, 'have.attr', 'aria-checked', 'true');
 
-    twd.should(statusCheckbox, 'have.attr', 'aria-checked', 'true');
-    twd.should(emailCheckbox, 'have.attr', 'aria-checked', 'true');
-    twd.should(amountCheckbox, 'have.attr', 'aria-checked', 'true');
-
-    // Hide status column
-    await userEvent.click(statusCheckbox);
-    await twd.wait(300);
-
-    // Verify status column is hidden
-    const statusHeader = await screenDom.queryByRole('columnheader', { name: 'Status' });
-    expect(statusHeader).to.eql(null, 'Status column should be hidden');
-
-    // Show status column again
-    await userEvent.click(columnsButton);
-    await twd.wait(300);
-    const statusCheckboxAgain = await screenDomGlobal.findByRole('menuitemcheckbox', { name: 'status' });
-    await userEvent.click(statusCheckboxAgain);
-    await twd.wait(300);
-
-    // Verify status column is visible again
-    await screenDom.findByRole('columnheader', { name: 'Status' });
+    await userEvent.click(status);
+    await table.findByRole('columnheader', { name: 'Status' });
   });
 
   it('selects and deselects individual rows', async () => {
     await twd.visit('/data-table');
+    const table = await findTable();
 
-    // Find all row checkboxes
-    const allRowCheckboxes = await screenDom.findAllByRole('checkbox', { name: 'Select row' });
-    expect(allRowCheckboxes.length).to.be.greaterThan(0);
-    
-    // Get first row checkbox
-    const firstRowCheckbox = allRowCheckboxes[0];
-    twd.should(firstRowCheckbox, 'have.attr', 'aria-checked', 'false');
+    const [firstRow] = await table.findAllByRole('checkbox', { name: 'Select row' });
+    twd.should(firstRow, 'have.attr', 'aria-checked', 'false');
 
-    // Select first row
-    await userEvent.click(firstRowCheckbox);
-    await twd.wait(200);
+    await userEvent.click(firstRow);
+    await screenDom.findByText('1 of 5 row(s) selected.');
+    twd.should(firstRow, 'have.attr', 'aria-checked', 'true');
 
-    // Verify first row is selected
-    const allRowCheckboxesAfter = await screenDom.findAllByRole('checkbox', { name: 'Select row' });
-    twd.should(allRowCheckboxesAfter[0], 'have.attr', 'aria-checked', 'true');
-
-    // Verify selection count updated
-    await screenDom.findByText(/1 of 5 row\(s\) selected/i);
-
-    // Deselect the row
-    await userEvent.click(allRowCheckboxesAfter[0]);
-    await twd.wait(200);
-
-    // Verify row is deselected
-    const allRowCheckboxesAfterDeselect = await screenDom.findAllByRole('checkbox', { name: 'Select row' });
-    twd.should(allRowCheckboxesAfterDeselect[0], 'have.attr', 'aria-checked', 'false');
-
-    // Verify selection count reset
-    await screenDom.findByText(/0 of 5 row\(s\) selected/i);
+    await userEvent.click(firstRow);
+    await screenDom.findByText('0 of 5 row(s) selected.');
+    twd.should(firstRow, 'have.attr', 'aria-checked', 'false');
   });
 
   it('selects and deselects all rows using header checkbox', async () => {
     await twd.visit('/data-table');
+    const table = await findTable();
 
-    // Find select all checkbox
-    const selectAllCheckbox = await screenDom.findByRole('checkbox', { name: 'Select all' });
-    twd.should(selectAllCheckbox, 'have.attr', 'aria-checked', 'false');
+    const selectAll = await table.findByRole('checkbox', { name: 'Select all' });
+    const rows = await table.findAllByRole('checkbox', { name: 'Select row' });
 
-    // Select all rows
-    await userEvent.click(selectAllCheckbox);
-    await twd.wait(300);
+    await userEvent.click(selectAll);
+    await screenDom.findByText('5 of 5 row(s) selected.');
+    rows.forEach((row) => twd.should(row, 'have.attr', 'aria-checked', 'true'));
 
-    // Verify all row checkboxes are selected
-    const allRowCheckboxes = await screenDom.findAllByRole('checkbox', { name: 'Select row' });
-    for (const checkbox of allRowCheckboxes) {
-      twd.should(checkbox, 'have.attr', 'aria-checked', 'true');
-    }
-
-    // Verify selection count
-    await screenDom.findByText(/5 of 5 row\(s\) selected/i);
-
-    // Deselect all rows
-    await userEvent.click(selectAllCheckbox);
-    await twd.wait(300);
-
-    // Verify all row checkboxes are deselected
-    const allRowCheckboxesAfter = await screenDom.findAllByRole('checkbox', { name: 'Select row' });
-    for (const checkbox of allRowCheckboxesAfter) {
-      twd.should(checkbox, 'have.attr', 'aria-checked', 'false');
-    }
-
-    // Verify selection count reset
-    await screenDom.findByText(/0 of 5 row\(s\) selected/i);
+    await userEvent.click(selectAll);
+    await screenDom.findByText('0 of 5 row(s) selected.');
+    rows.forEach((row) => twd.should(row, 'have.attr', 'aria-checked', 'false'));
   });
 
   it('sorts table by email column', async () => {
     await twd.visit('/data-table');
+    const table = await findTable();
 
-    // Find email column header button
-    const emailHeaderButton = await screenDom.findByRole('button', { name: 'Email' });
-    twd.should(emailHeaderButton, 'be.visible');
+    const sortButton = await table.findByRole('button', { name: 'Email' });
+    const ascending = [
+      'Abe45@example.com',
+      'carmella@example.com',
+      'ken99@example.com',
+      'Monserrat44@example.com',
+      'Silas22@example.com',
+    ];
+    const shownEmails = () =>
+      table.getAllByText(/@example\.com$/).map((cell) => cell.textContent);
 
-    // Verify initial emails are present
-    await screenDom.findByText('ken99@example.com');
-    await screenDom.findByText('Abe45@example.com');
+    expect(shownEmails()).to.deep.equal(EMAILS);
 
-    // Click to sort ascending
-    await userEvent.click(emailHeaderButton);
-    await twd.wait(300);
+    await userEvent.click(sortButton);
+    await twd.waitFor(() => expect(shownEmails()).to.deep.equal(ascending));
 
-    // Verify sorting occurred (all emails should still be present)
-    const allEmails = await screenDom.findAllByText(/@example\.com/i);
-    expect(allEmails.length).to.equal(5, 'All 5 emails should be present after sorting');
-
-    // Click again to sort descending
-    await userEvent.click(emailHeaderButton);
-    await twd.wait(300);
-
-    // Verify reverse sorting occurred
-    const allEmailsAfter = await screenDom.findAllByText(/@example\.com/i);
-    expect(allEmailsAfter.length).to.equal(5, 'All 5 emails should be present after reverse sorting');
+    await userEvent.click(sortButton);
+    await twd.waitFor(() => expect(shownEmails()).to.deep.equal([...ascending].reverse()));
   });
 
   it('opens and interacts with row action dropdown menu', async () => {
     await twd.visit('/data-table');
+    const table = await findTable();
 
-    // Find first row's action menu button
-    const actionButtons = await screenDom.findAllByRole('button', { name: 'Open menu' });
-    expect(actionButtons.length).to.be.greaterThan(0);
-    
-    const firstActionButton = actionButtons[0];
-    await userEvent.click(firstActionButton);
-    await twd.wait(300);
+    const [firstMenu] = await table.findAllByRole('button', { name: 'Open menu' });
+    await userEvent.click(firstMenu);
 
-    // Verify dropdown menu appears (using screenDomGlobal since it's in a portal)
-    const actionsLabel = await screenDomGlobal.findByText('Actions');
-    twd.should(actionsLabel, 'be.visible');
+    // The menu is rendered in a portal
+    const menu = within(await screenDomGlobal.findByRole('menu'));
+    twd.should(await menu.findByText('Actions'), 'be.visible');
+    await menu.findByRole('menuitem', { name: 'Copy payment ID' });
+    await menu.findByRole('menuitem', { name: 'View payment details' });
 
-    // Verify menu items
-    const copyPaymentId = await screenDomGlobal.findByRole('menuitem', { name: /copy payment id/i });
-    const viewCustomer = await screenDomGlobal.findByRole('menuitem', { name: /view customer/i });
-    const viewPaymentDetails = await screenDomGlobal.findByRole('menuitem', { name: /view payment details/i });
-
-    twd.should(copyPaymentId, 'be.visible');
-    twd.should(viewCustomer, 'be.visible');
-    twd.should(viewPaymentDetails, 'be.visible');
-
-    // Click a menu item
-    await userEvent.click(copyPaymentId);
-    await twd.wait(300);
-
-    // Verify menu is closed after selection
-    const closedMenu = await screenDomGlobal.queryByRole('menuitem', { name: /copy payment id/i });
-    expect(closedMenu).to.eql(null, 'Menu should be closed after selection');
+    // Selecting an item closes the menu
+    await userEvent.click(await menu.findByRole('menuitem', { name: 'View customer' }));
+    await twd.waitFor(() => {
+      expect(screenDomGlobal.queryByRole('menu')).to.equal(null);
+    });
   });
 
   it('handles multiple column visibility toggles', async () => {
     await twd.visit('/data-table');
+    const table = await findTable();
 
-    // Open column selector
-    const columnsButton = await screenDom.findByRole('button', { name: 'Columns' });
-    await userEvent.click(columnsButton);
-    await twd.wait(300);
+    await toggleColumn('email');
+    await toggleColumn('amount');
+    expect(table.queryByRole('columnheader', { name: 'Email' })).to.equal(null);
+    expect(table.queryByRole('columnheader', { name: 'Amount' })).to.equal(null);
 
-    // Hide email column
-    const emailCheckbox = await screenDomGlobal.findByRole('menuitemcheckbox', { name: 'email' });
-    await userEvent.click(emailCheckbox);
-    await twd.wait(300);
-
-    // Verify email column is hidden
-    const emailHeader = await screenDom.queryByRole('columnheader', { name: 'Email' });
-    expect(emailHeader).to.eql(null, 'Email column should be hidden');
-
-    // Hide amount column
-    await userEvent.click(columnsButton);
-    await twd.wait(300);
-    const amountCheckbox = await screenDomGlobal.findByRole('menuitemcheckbox', { name: 'amount' });
-    await userEvent.click(amountCheckbox);
-    await twd.wait(300);
-
-    // Verify amount column is hidden
-    const amountHeader = await screenDom.queryByRole('columnheader', { name: 'Amount' });
-    expect(amountHeader).to.eql(null, 'Amount column should be hidden');
-
-    // Show both columns back
-    await userEvent.click(columnsButton);
-    await twd.wait(300);
-    const emailCheckboxAgain = await screenDomGlobal.findByRole('menuitemcheckbox', { name: 'email' });
-    await userEvent.click(emailCheckboxAgain);
-    await twd.wait(300);
-
-    await userEvent.click(columnsButton);
-    await twd.wait(300);
-    const amountCheckboxAgain = await screenDomGlobal.findByRole('menuitemcheckbox', { name: 'amount' });
-    await userEvent.click(amountCheckboxAgain);
-    await twd.wait(300);
-
-    // Verify both columns are visible again
-    await screenDom.findByRole('columnheader', { name: 'Email' });
-    await screenDom.findByRole('columnheader', { name: 'Amount' });
+    await toggleColumn('email');
+    await toggleColumn('amount');
+    await table.findByRole('columnheader', { name: 'Email' });
+    await table.findByRole('columnheader', { name: 'Amount' });
   });
 
   it('maintains row selection state after filtering', async () => {
     await twd.visit('/data-table');
+    const table = await findTable();
 
-    // Select first row
-    const firstRowCheckbox = (await screenDom.findAllByRole('checkbox', { name: 'Select row' }))[0];
-    twd.should(firstRowCheckbox, 'have.attr', 'aria-checked', 'false');
+    // Select ken99, the first row
+    const [firstRow] = await table.findAllByRole('checkbox', { name: 'Select row' });
+    await userEvent.click(firstRow);
+    await screenDom.findByText('1 of 5 row(s) selected.');
 
-    // Select first row
-    await userEvent.click(firstRowCheckbox);
-    await twd.wait(200);
-    twd.should(firstRowCheckbox, 'have.attr', 'aria-checked', 'true');
+    // The count only covers the rows that match the filter
+    const filterInput = await screenDom.findByRole('textbox', { name: 'Filter emails' });
+    await userEvent.type(filterInput, 'abe45');
+    await screenDom.findByText('0 of 1 row(s) selected.');
 
-    // Verify selection
-    await screenDom.findByText(/1 of 5 row\(s\) selected/i);
-    twd.should(firstRowCheckbox, 'have.attr', 'aria-checked', 'true');
-
-    // Apply filter
-    const filterInput = await screenDom.findByRole('textbox', { name: /filter emails/i });
-    await userEvent.type(filterInput, 'ken99');
-    await twd.wait(300);
-
-    // Verify selection count updates for filtered rows
-    // The selected row might still be visible if it matches the filter
-    const selectionText = await screenDom.findByText(/row\(s\) selected/i);
-    twd.should(selectionText, 'be.visible');
-
-    // Clear filter
+    // The selection is still there without the filter
     await userEvent.clear(filterInput);
-    await twd.wait(300);
-
-    // Verify selection is maintained
-    const selectionTextAfter = await screenDom.findByText(/row\(s\) selected/i);
-    twd.should(selectionTextAfter, 'be.visible');
+    await screenDom.findByText('1 of 5 row(s) selected.');
   });
 });
-

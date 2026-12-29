@@ -39,9 +39,9 @@ describe('Popover Component', () => {
     
     // Click outside or press Escape to close popover
     await userEvent.keyboard('{Escape}');
-    await twd.wait(500); // wait for the popover to close
     // Verify popover is closed
-    const closedPopover = await screenDomGlobal.queryByText('Dimensions');
-    expect(closedPopover).to.eql(null);
+    await twd.waitFor(() => {
+      expect(screenDomGlobal.queryByText('Dimensions')).to.equal(null);
+    });
   });
 });

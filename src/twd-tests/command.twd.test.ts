@@ -6,7 +6,7 @@ describe('Command Component', () => {
     await twd.visit('/command');
 
     // Verify hint is visible
-    const hint = await screenDom.findByText(/⌘J/);
+    const hint = await screenDom.findByText('J', { selector: 'kbd' });
     twd.should(hint, 'be.visible');
 
     // Trigger keyboard shortcut (Cmd/Ctrl + J)
@@ -43,8 +43,9 @@ describe('Command Component', () => {
     twd.should(noResults, 'be.visible');
     // Close dialog with Escape
     await userEvent.keyboard('{Escape}');
-    await twd.wait(300);
-    const closedInput = screenDomGlobal.queryByPlaceholderText('Type a command or search...');
-    expect(closedInput).eql(null);
+    
+    await twd.waitFor(() => {
+      expect(screenDomGlobal.queryByPlaceholderText('Type a command or search...')).to.equal(null);
+    });
   });
 });
