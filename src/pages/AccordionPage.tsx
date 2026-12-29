@@ -6,38 +6,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import testCode from "@/twd-tests/accordion.twd.test.ts?raw";
 
 const AccordionPage = () => {
-  const testCode = `import { twd, screenDom, userEvent } from 'twd-js';
-  import { describe, it } from 'twd-js/runner';
-  
-  describe('Accordion Component', () => {
-    it('should render the accordion and allow toggling', async () => {
-      // Navigate to the Accordion page
-      await twd.visit('/accordion');
-      const firstAccordionElement = await screenDom.getByRole('button', { name: 'Product Information' });
-      // assert that the content is initially visible
-      twd.should(firstAccordionElement, 'have.attr', 'aria-expanded', 'true');
-      // assert content inside first accordion is visible
-      const firstAccordionContent = await screenDom.getByText('Our flagship product combines cutting-edge technology with sleek design. Built with premium materials, it offers unparalleled performance and reliability.');
-      twd.should(firstAccordionContent, 'be.visible');
-      const secondAccordionElement = await screenDom.getByRole('button', { name: 'Shipping Details' });
-      // assert that the content is initially hidden
-      twd.should(secondAccordionElement, 'have.attr', 'aria-expanded', 'false');
-      const thridAccordionElement = await screenDom.getByRole('button', { name: 'Return Policy' });
-      // assert that the content is initially hidden
-      twd.should(thridAccordionElement, 'have.attr', 'aria-expanded', 'false');
-  
-      // Simulate a user click to expand the second accordion item
-      await userEvent.click(secondAccordionElement);
-      const updatedSecondAccordionElement = await screenDom.getByRole('button', { name: 'Shipping Details' });
-      twd.should(updatedSecondAccordionElement, 'have.attr', 'aria-expanded', 'true');
-      
-      // validate first accordion is collapsed
-      const updatedFirstAccordionElement = await screenDom.getByRole('button', { name: 'Product Information' });
-      twd.should(updatedFirstAccordionElement, 'have.attr', 'aria-expanded', 'false');
-    });
-  });`;
   const componentCode = `import {
   Accordion,
   AccordionContent,
@@ -103,14 +74,14 @@ export function AccordionDemo() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <Link to="/" className="text-primary hover:underline mb-4 inline-block">
+      <Link to="/" className="mb-6 inline-block text-sm text-muted-foreground transition-colors hover:text-foreground">
         ← Back to Home
       </Link>
       
-      <h1 className="text-4xl font-bold mb-6">Accordion</h1>
+      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Accordion</h1>
       
       <div className="mb-8">
-        <h2 className="text-2xl font-semibold mb-4">Preview</h2>
+        <h2 className="mb-4 text-lg font-medium tracking-tight">Preview</h2>
         <div className="border rounded-lg p-8 bg-background flex items-center justify-center">
           <Accordion
       type="single"
@@ -167,9 +138,9 @@ export function AccordionDemo() {
 
       <ComponentDocs
         testCode={testCode}
-        testDescription="Test documentation coming soon."
+        testDescription="Checks aria-expanded before and after each click, because an accordion item keeps its state there."
         componentCode={componentCode}
-        componentDescription="Component implementation coming soon."
+        componentDescription="A single, collapsible accordion with its first item open by default."
       />
     </div>
   );

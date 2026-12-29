@@ -1,43 +1,9 @@
 import { Link } from "react-router";
 import { ComponentDocs } from "@/components/component-docs";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import testCode from "@/twd-tests/tabs.twd.test.ts?raw";
 
 const TabsPage = () => {
-  const testCode = `import { twd, screenDom, userEvent } from 'twd-js';
-import { describe, it } from 'twd-js/runner';
-
-describe('Tabs Component', () => {
-  it('should render tabs and allow navigation', async () => {
-    // Navigate to the Tabs page
-    await twd.visit('/tabs');
-    
-    // Find the Account tab (should be selected by default)
-    const accountTab = await screenDom.findByRole('tab', { name: 'Account' });
-    twd.should(accountTab, 'have.attr', 'aria-selected', 'true');
-    
-    // Verify account content is visible
-    const accountContent = await screenDom.findByText('Make changes to your account here. Click save when you\\'re done.');
-    twd.should(accountContent, 'be.visible');
-    
-    // Click on Password tab
-    const passwordTab = await screenDom.findByRole('tab', { name: 'Password' });
-    twd.should(passwordTab, 'have.attr', 'aria-selected', 'false');
-    await userEvent.click(passwordTab);
-    
-    // Verify Password tab is now selected
-    const updatedPasswordTab = await screenDom.findByRole('tab', { name: 'Password' });
-    twd.should(updatedPasswordTab, 'have.attr', 'aria-selected', 'true');
-    
-    // Verify password content is visible
-    const passwordContent = await screenDom.findByText('Change your password here. After saving, you\\'ll be logged out.');
-    twd.should(passwordContent, 'be.visible');
-    
-    // Verify Account tab is no longer selected
-    const updatedAccountTab = await screenDom.findByRole('tab', { name: 'Account' });
-    twd.should(updatedAccountTab, 'have.attr', 'aria-selected', 'false');
-  });
-});`;
-
   const componentCode = `import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function TabsDemo() {
@@ -69,14 +35,14 @@ export function TabsDemo() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <Link to="/" className="text-primary hover:underline mb-4 inline-block">
+      <Link to="/" className="mb-6 inline-block text-sm text-muted-foreground transition-colors hover:text-foreground">
         ← Back to Home
       </Link>
       
-      <h1 className="text-4xl font-bold mb-6">Tabs</h1>
+      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Tabs</h1>
       
       <div className="mb-8">
-        <h2 className="text-2xl font-semibold mb-4">Preview</h2>
+        <h2 className="mb-4 text-lg font-medium tracking-tight">Preview</h2>
         <div className="border rounded-lg p-8 bg-background flex items-center justify-center">
           <Tabs defaultValue="account">
             <TabsList className="grid w-full grid-cols-2">

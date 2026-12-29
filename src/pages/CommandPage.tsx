@@ -19,6 +19,7 @@ import {
   CommandSeparator,
   CommandShortcut,
 } from "@/components/ui/command";
+import testCode from "@/twd-tests/command.twd.test.ts?raw";
 
 const CommandPage = () => {
   const [open, setOpen] = useState(false);
@@ -34,57 +35,6 @@ const CommandPage = () => {
     document.addEventListener("keydown", down);
     return () => document.removeEventListener("keydown", down);
   }, []);
-
-  const testCode = `import { twd, screenDom, screenDomGlobal, userEvent } from 'twd-js';
-import { describe, it, expect } from 'twd-js/runner';
-
-describe('Command Component', () => {
-  it('opens command dialog with keyboard shortcut and searches items', async () => {
-    await twd.visit('/command');
-
-    // Verify hint is visible
-    const hint = await screenDom.findByText(/⌘J/);
-    twd.should(hint, 'be.visible');
-
-    // Trigger keyboard shortcut (Cmd/Ctrl + J)
-    await userEvent.keyboard('{Control>}j{/Control}');
-
-    // Dialog should open (portal element)
-    const searchInput = await screenDomGlobal.findByPlaceholderText('Type a command or search...');
-    twd.should(searchInput, 'be.visible');
-
-    // Verify all groups and items are visible
-    await screenDomGlobal.findByText('Suggestions');
-    await screenDomGlobal.findByText('Calendar');
-    await screenDomGlobal.findByText('Search Emoji');
-    await screenDomGlobal.findByText('Calculator');
-
-    await screenDomGlobal.findByText('Settings');
-    await screenDomGlobal.findByText('Profile');
-    await screenDomGlobal.findByText('Billing');
-
-    // Test search/filter functionality
-    await userEvent.type(searchInput, 'cal');
-
-    // Calendar and Calculator should match, Settings group should be filtered
-    const calendarItem = await screenDomGlobal.findByText('Calendar');
-    twd.should(calendarItem, 'be.visible');
-
-    const calculatorItem = await screenDomGlobal.findByText('Calculator');
-    twd.should(calculatorItem, 'be.visible');
-
-    // Empty state when no matches
-    await userEvent.clear(searchInput);
-    await userEvent.type(searchInput, 'xyz');
-    const noResults = await screenDomGlobal.findByText('No results found.');
-    twd.should(noResults, 'be.visible');
-
-    // Close dialog with Escape
-    await userEvent.keyboard('{Escape}');
-    const closedInput = screenDomGlobal.queryByPlaceholderText('Type a command or search...');
-    expect(closedInput).eql(null);
-  });
-});`;
 
   const componentCode = `import * as React from "react"
 import {
@@ -174,14 +124,14 @@ export function CommandDialogDemo() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <Link to="/" className="text-primary hover:underline mb-4 inline-block">
+      <Link to="/" className="mb-6 inline-block text-sm text-muted-foreground transition-colors hover:text-foreground">
         ← Back to Home
       </Link>
       
-      <h1 className="text-4xl font-bold mb-6">Command</h1>
+      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Command</h1>
       
       <div className="mb-8">
-        <h2 className="text-2xl font-semibold mb-4">Preview</h2>
+        <h2 className="mb-4 text-lg font-medium tracking-tight">Preview</h2>
         <div className="border rounded-lg p-8 bg-background flex items-center justify-center">
           <div className="w-full">
             <p className="text-muted-foreground text-sm">

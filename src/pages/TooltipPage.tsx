@@ -7,37 +7,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import testCode from "@/twd-tests/tooltip.twd.test.ts?raw";
 
 const TooltipPage = () => {
-  const testCode = `import { twd, screenDom, screenDomGlobal, userEvent, expect } from 'twd-js';
-import { describe, it } from 'twd-js/runner';
-
-describe('Tooltip Component', () => {
-  it('should show tooltip on hover and hide on unhover', async () => {
-    // Navigate to the Tooltip page
-    await twd.visit('/tooltip');
-    
-    // Find the button that triggers the tooltip
-    const tooltipTrigger = await screenDom.findByRole('button', { name: 'Hover me' });
-    twd.should(tooltipTrigger, 'be.visible');
-    
-    // Hover over the trigger
-    await userEvent.hover(tooltipTrigger);
-    
-    // Verify tooltip appears (using screenDomGlobal since it's rendered in a portal)
-    const tooltip = await screenDomGlobal.findByRole('tooltip');
-    twd.should(tooltip, 'be.visible');
-    twd.should(tooltip, 'have.text', 'This is a helpful tooltip');
-    
-    // Unhover
-    await userEvent.unhover(tooltipTrigger);
-    
-    // Verify tooltip is hidden
-    const hiddenTooltip = screenDomGlobal.queryByText('This is a helpful tooltip', { selector: '[data-slot="tooltip"]' });
-    expect(hiddenTooltip).eql(null);
-  });
-});`;
-
   const componentCode = `import { Button } from "@/components/ui/button"
 import {
   Tooltip,
@@ -63,14 +35,14 @@ export function TooltipDemo() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <Link to="/" className="text-primary hover:underline mb-4 inline-block">
+      <Link to="/" className="mb-6 inline-block text-sm text-muted-foreground transition-colors hover:text-foreground">
         ← Back to Home
       </Link>
       
-      <h1 className="text-4xl font-bold mb-6">Tooltip</h1>
+      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Tooltip</h1>
       
       <div className="mb-8">
-        <h2 className="text-2xl font-semibold mb-4">Preview</h2>
+        <h2 className="mb-4 text-lg font-medium tracking-tight">Preview</h2>
         <div className="border rounded-lg p-8 bg-background flex items-center justify-center">
           <TooltipProvider>
             <Tooltip defaultOpen>

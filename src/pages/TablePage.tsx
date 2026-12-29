@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import testCode from "@/twd-tests/table.twd.test.ts?raw";
 
 const invoices = [
   {
@@ -27,44 +28,6 @@ const invoices = [
 ];
 
 const TablePage = () => {
-  const testCode = `import { twd, screenDom } from 'twd-js';
-import { describe, it } from 'twd-js/runner';
-
-describe('Basic Table Component', () => {
-  it('renders headers, caption, and rows', async () => {
-    await twd.visit('/table');
-
-    // Table and caption
-    const table = await screenDom.findByRole('table');
-    twd.should(table, 'be.visible');
-    const caption = await screenDom.findByText('A list of your recent invoices.');
-    twd.should(caption, 'be.visible');
-
-    // Column headers (recommended selectors for docs)
-    await screenDom.findByRole('columnheader', { name: 'Invoice' });
-    await screenDom.findByRole('columnheader', { name: 'Status' });
-    await screenDom.findByRole('columnheader', { name: 'Method' });
-    await screenDom.findByRole('columnheader', { name: 'Amount' });
-
-    // Body rows and cells (recommended selectors)
-    const inv001 = await screenDom.findByText('INV001');
-    twd.should(inv001, 'be.visible');
-    await screenDom.findByText('Paid');
-    await screenDom.findByText('Credit Card');
-    await screenDom.findByText('$250.00');
-
-    const inv002 = await screenDom.findByText('INV002');
-    twd.should(inv002, 'be.visible');
-    await screenDom.findByText('Pending');
-    await screenDom.findByText('PayPal');
-    await screenDom.findByText('$150.00');
-
-    // Footer total
-    const totalFooter = await screenDom.findByText('$2,500.00');
-    twd.should(totalFooter, 'be.visible');
-  });
-});`;
-
   const componentCode = `import {
   Table,
   TableBody,
@@ -125,14 +88,14 @@ export function TableDemo() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <Link to="/" className="text-primary hover:underline mb-4 inline-block">
+      <Link to="/" className="mb-6 inline-block text-sm text-muted-foreground transition-colors hover:text-foreground">
         ← Back to Home
       </Link>
       
-      <h1 className="text-4xl font-bold mb-6">Table</h1>
+      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Table</h1>
       
       <div className="mb-8">
-        <h2 className="text-2xl font-semibold mb-4">Preview</h2>
+        <h2 className="mb-4 text-lg font-medium tracking-tight">Preview</h2>
         <div className="border rounded-lg p-8 bg-background min-h-[200px]">
           <Table>
             <TableCaption>A list of your recent invoices.</TableCaption>

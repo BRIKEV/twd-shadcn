@@ -9,40 +9,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import testCode from "@/twd-tests/dropdown-menu.twd.test.ts?raw";
 
 const DropdownMenuPage = () => {
-  const testCode = `import { twd, screenDom, screenDomGlobal, userEvent } from 'twd-js';
-import { describe, it } from 'twd-js/runner';
-
-describe('Dropdown Menu Component', () => {
-  it('should open dropdown menu and click menu items', async () => {
-    // Navigate to the Dropdown Menu page
-    await twd.visit('/dropdown-menu');
-    
-    // Find and click the trigger button
-    const triggerButton = await screenDom.findByRole('button', { name: 'Open Menu' });
-    twd.should(triggerButton, 'be.visible');
-    await userEvent.click(triggerButton);
-    
-    // Verify dropdown menu appears (using screenDomGlobal since it's rendered in a portal)
-    const profileOption = await screenDomGlobal.findByRole('menuitem', { name: 'Profile' });
-    twd.should(profileOption, 'be.visible');
-    
-    // Verify other menu items are present
-    const settingsOption = await screenDomGlobal.findByRole('menuitem', { name: 'Settings' });
-    const logoutOption = await screenDomGlobal.findByRole('menuitem', { name: 'Log out' });
-    twd.should(settingsOption, 'be.visible');
-    twd.should(logoutOption, 'be.visible');
-    
-    // Click a menu item
-    await userEvent.click(profileOption);
-    await twd.wait(500); // wait for the menu to close
-    // Verify menu is closed after selection
-    const closedMenu = await screenDomGlobal.queryByRole('menuitem', { name: 'Profile' });
-    expect(closedMenu).to.eql(null);
-  });
-});`;
-
   const componentCode = `import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -74,14 +43,14 @@ export function DropdownMenuDemo() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <Link to="/" className="text-primary hover:underline mb-4 inline-block">
+      <Link to="/" className="mb-6 inline-block text-sm text-muted-foreground transition-colors hover:text-foreground">
         ← Back to Home
       </Link>
       
-      <h1 className="text-4xl font-bold mb-6">Dropdown Menu</h1>
+      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Dropdown Menu</h1>
       
       <div className="mb-8">
-        <h2 className="text-2xl font-semibold mb-4">Preview</h2>
+        <h2 className="mb-4 text-lg font-medium tracking-tight">Preview</h2>
         <div className="border rounded-lg p-8 bg-background flex items-center justify-center">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

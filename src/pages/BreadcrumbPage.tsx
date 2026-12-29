@@ -15,50 +15,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import testCode from "@/twd-tests/breadcrumb.twd.test.ts?raw";
 
 const BreadcrumbPageComponent = () => {
-  const testCode = `import { twd, screenDom, screenDomGlobal, userEvent, expect } from 'twd-js';
-import { describe, it } from 'twd-js/runner';
-
-describe('Breadcrumb Component', () => {
-  it('renders breadcrumb navigation with ellipsis dropdown', async () => {
-    await twd.visit('/breadcrumb');
-
-    // Check breadcrumb container
-    const breadcrumb = await screenDom.findByRole('navigation');
-    twd.should(breadcrumb, 'be.visible');
-
-    // Check individual breadcrumb items
-    const homeLink = await screenDom.findByRole('link', { name: 'Home' });
-    twd.should(homeLink, 'be.visible');
-
-    const componentsLink = await screenDom.findByRole('link', { name: 'Components' });
-    twd.should(componentsLink, 'be.visible');
-
-    // Check current page (BreadcrumbPage)
-    const currentPage = await screenDom.findByRole('link', { name: 'Breadcrumb' });
-    twd.should(currentPage, 'be.visible');
-
-    // Check separators exist
-    const separators = await twd.getAll('[data-slot="breadcrumb-separator"]');
-    expect(separators.length).to.be.greaterThan(0);
-
-    // Open dropdown menu
-    const ellipsisButton = await screenDom.findByRole('button', { name: 'Toggle menu' });
-    await userEvent.click(ellipsisButton);
-
-    // Verify dropdown items appear (using screenDomGlobal for portal)
-    const docOption = await screenDomGlobal.findByRole('menuitem', { name: 'Documentation' });
-    twd.should(docOption, 'be.visible');
-
-    const themesOption = await screenDomGlobal.findByRole('menuitem', { name: 'Themes' });
-    twd.should(themesOption, 'be.visible');
-
-    const githubOption = await screenDomGlobal.findByRole('menuitem', { name: 'GitHub' });
-    twd.should(githubOption, 'be.visible');
-  });
-});`;
-
   const componentCode = `import { Link } from "react-router"
 
 import {
@@ -117,14 +76,14 @@ export function BreadcrumbDemo() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <Link to="/" className="text-primary hover:underline mb-4 inline-block">
+      <Link to="/" className="mb-6 inline-block text-sm text-muted-foreground transition-colors hover:text-foreground">
         ← Back to Home
       </Link>
       
-      <h1 className="text-4xl font-bold mb-6">Breadcrumb</h1>
+      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Breadcrumb</h1>
       
       <div className="mb-8">
-        <h2 className="text-2xl font-semibold mb-4">Preview</h2>
+        <h2 className="mb-4 text-lg font-medium tracking-tight">Preview</h2>
         <div className="border rounded-lg p-8 bg-background flex items-center justify-center">
           <Breadcrumb>
             <BreadcrumbList>

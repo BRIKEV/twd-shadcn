@@ -6,34 +6,9 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import testCode from "@/twd-tests/collapsible.twd.test.ts?raw";
 
 const CollapsiblePage = () => {
-  const testCode = `import { twd, screenDom, userEvent } from 'twd-js';
-import { describe, it, expect } from 'twd-js/runner';
-
-describe('Collapsible Component', () => {
-  it('toggles content visibility on trigger click', async () => {
-    await twd.visit('/collapsible');
-
-    const toggleButton = await screenDom.findByRole('button', { name: 'Toggle content' });
-    twd.should(toggleButton, 'be.visible');
-
-    // Initially collapsed (content not in DOM)
-    let content = screenDom.queryByText('Here is some hidden content');
-    expect(content).eql(null);
-
-    // Open
-    await userEvent.click(toggleButton);
-    const opened = await screenDom.findByText('Here is some hidden content');
-    twd.should(opened, 'be.visible');
-
-    // Close
-    await userEvent.click(toggleButton);
-    const closed = screenDom.queryByText('Here is some hidden content');
-    expect(closed).eql(null);
-  });
-});`;
-
   const componentCode = `import { Button } from "@/components/ui/button";
 import {
   Collapsible,
@@ -58,14 +33,14 @@ export function CollapsibleDemo() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <Link to="/" className="text-primary hover:underline mb-4 inline-block">
+      <Link to="/" className="mb-6 inline-block text-sm text-muted-foreground transition-colors hover:text-foreground">
         ← Back to Home
       </Link>
 
-      <h1 className="text-4xl font-bold mb-6">Collapsible</h1>
+      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Collapsible</h1>
 
       <div className="mb-8">
-        <h2 className="text-2xl font-semibold mb-4">Preview</h2>
+        <h2 className="mb-4 text-lg font-medium tracking-tight">Preview</h2>
         <div className="border rounded-lg p-8 bg-background flex items-center justify-center">
           <Collapsible>
             <CollapsibleTrigger asChild>

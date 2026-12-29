@@ -2,33 +2,10 @@ import { Link } from "react-router";
 import { useState } from "react";
 import { ComponentDocs } from "@/components/component-docs";
 import { Slider } from "@/components/ui/slider";
+import testCode from "@/twd-tests/slider.twd.test.ts?raw";
 
 const SliderPage = () => {
   const [value, setValue] = useState([50]);
-
-  const testCode = `import { twd, screenDom, userEvent } from 'twd-js';
-import { describe, it } from 'twd-js/runner';
-
-describe('Slider Component', () => {
-  it('should render slider and change value', async () => {
-    // Navigate to the Slider page
-    await twd.visit('/slider');
-    
-    // Find the slider input
-    const sliderInput = await screenDom.findByRole('slider');
-    twd.should(sliderInput, 'be.visible');
-    
-    // Verify initial value
-    twd.should(sliderInput, 'have.attr', 'aria-valuenow', '50');
-    
-    // Change the slider value
-    await userEvent.type(sliderInput, '{ArrowRight}');
-    
-    // Verify the new value
-    const updatedSlider = await screenDom.findByRole('slider');
-    twd.should(updatedSlider, 'have.attr', 'aria-valuenow', '51');
-  });
-});`;
 
   const componentCode = `import { useState } from 'react';
 import { Slider } from "@/components/ui/slider";
@@ -54,14 +31,14 @@ export function SliderDemo() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <Link to="/" className="text-primary hover:underline mb-4 inline-block">
+      <Link to="/" className="mb-6 inline-block text-sm text-muted-foreground transition-colors hover:text-foreground">
         ← Back to Home
       </Link>
       
-      <h1 className="text-4xl font-bold mb-6">Slider</h1>
+      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Slider</h1>
       
       <div className="mb-8">
-        <h2 className="text-2xl font-semibold mb-4">Preview</h2>
+        <h2 className="mb-4 text-lg font-medium tracking-tight">Preview</h2>
         <div className="border rounded-lg p-8 bg-background flex items-center justify-center">
           <div className="w-full max-w-sm space-y-4">
             <Slider 

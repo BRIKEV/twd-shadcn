@@ -3,36 +3,10 @@ import { ComponentDocs } from "@/components/component-docs";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
+import testCode from "@/twd-tests/radio-group.twd.test.ts?raw";
 
 const RadioGroupPage = () => {
   const [value, setValue] = useState("default");
-
-  const testCode = `import { twd, screenDom, userEvent } from 'twd-js';
-import { describe, it } from 'twd-js/runner';
-
-describe('Radio Group Component', () => {
-  it('should render radio group and allow selection', async () => {
-    // Navigate to the Radio Group page
-    await twd.visit('/radio-group');
-    
-    // Find the default selected radio
-    const defaultRadio = await screenDom.findByRole('radio', { name: 'Default' });
-    twd.should(defaultRadio, 'be.checked');
-    
-    // Find the comfortable radio (not selected)
-    const comfortableRadio = await screenDom.findByRole('radio', { name: 'Comfortable' });
-    twd.should(comfortableRadio, 'not.be.checked');
-    
-    // Click on comfortable option
-    await userEvent.click(comfortableRadio);
-    const updatedComfortableRadio = await screenDom.findByRole('radio', { name: 'Comfortable' });
-    twd.should(updatedComfortableRadio, 'be.checked');
-    
-    // Verify default is no longer checked
-    const updatedDefaultRadio = await screenDom.findByRole('radio', { name: 'Default' });
-    twd.should(updatedDefaultRadio, 'not.be.checked');
-  });
-});`;
 
   const componentCode = `import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -61,14 +35,14 @@ export function RadioGroupDemo() {
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <Link to="/" className="text-primary hover:underline mb-4 inline-block">
+      <Link to="/" className="mb-6 inline-block text-sm text-muted-foreground transition-colors hover:text-foreground">
         ← Back to Home
       </Link>
       
-      <h1 className="text-4xl font-bold mb-6">Radio Group</h1>
+      <h1 className="mb-8 text-3xl font-semibold tracking-tight">Radio Group</h1>
       
       <div className="mb-8">
-        <h2 className="text-2xl font-semibold mb-4">Preview</h2>
+        <h2 className="mb-4 text-lg font-medium tracking-tight">Preview</h2>
         <div className="border rounded-lg p-8 bg-background flex items-center justify-center">
           <RadioGroup value={value} onValueChange={setValue}>
             <div className="flex items-center space-x-2">
