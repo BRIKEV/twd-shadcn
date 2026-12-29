@@ -1,5 +1,11 @@
 {
   "url": "http://localhost:5173",
   "webServer": { "command": "npm run dev:ci -- --strictPort" },
-  "coverage": true
+  "warmup": true,
+  "coverage": true,
+  "record": {
+    "viewport": { "width": 1280, "height": 800 },
+    "pace": 700,
+    "postRoll": 1500
+  }
 }

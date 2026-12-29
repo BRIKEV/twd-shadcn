@@ -6,8 +6,8 @@ import { twd } from 'twd-js/vite-plugin'
 import istanbul from 'vite-plugin-istanbul'
 
 // https://vite.dev/config/
-export default defineConfig(({ command }) => ({
-  base: command === 'serve' ? '/' : '/twd-shadcn/',
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === 'serve' && !isPreview ? '/' : '/twd-shadcn/',
   plugins: [
     react({
       babel: {
@@ -18,7 +18,9 @@ export default defineConfig(({ command }) => ({
     twd({
       open: true,
       position: 'left',
-      serviceWorker: false,
+      search: true,
+      pace: true,
+      serviceWorker: false, // no page calls an API
     }),
     istanbul({
       include: 'src/**/*',
@@ -27,6 +29,11 @@ export default defineConfig(({ command }) => ({
       extension: ['.ts', '.tsx'],
     }),
   ],
+  server: {
+    watch: {
+      ignored: ['**/.twd/**', '**/.nyc_output/**', '**/coverage/**'],
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
